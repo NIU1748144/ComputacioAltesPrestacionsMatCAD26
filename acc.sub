@@ -10,17 +10,13 @@ set -e
 module load cuda
 module load nvhpc
 
-filename=matrix-vector-col.c
+# Compilar
+make clean
+make acc
 
-#C + OpenACC for GPU
-nvc -acc=gpu -Minfo=all -o executable $filename
+./exec_acc
 
-#C + OpenACC for CPU
-#nvc -Minfo=all -o executable $filename
+# Profiling
+#nsys profile --stats=true -o myreport ./exec_acc
 
-#Profiling
-nsys profile --stats=true -o myreport ./executable 
-
-#./executable
-
-rm executable
+make clean
