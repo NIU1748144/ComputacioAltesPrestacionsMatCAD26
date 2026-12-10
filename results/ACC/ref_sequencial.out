@@ -1,0 +1,40 @@
+gcc -Ofast main.c common/common.c configuration/config.c layer/layer.c randomizer/randomizer.c initialize/initialize.c training/training.c -o exec_seq -lm
+
+Training...
+Epoch 0 Loss: 0.363990
+Epoch 1 Loss: 0.315631
+Epoch 2 Loss: 0.136774
+Epoch 3 Loss: 0.065567
+Epoch 4 Loss: 0.040464
+Epoch 5 Loss: 0.026182
+Epoch 6 Loss: 0.021163
+Epoch 7 Loss: 0.016763
+Epoch 8 Loss: 0.012591
+Epoch 9 Loss: 0.011157
+
+Testing...
+
+Total encerts = 929 (/946) 
+
+
+Goodbye! (6.527277 sec)
+
+
+ Performance counter stats for './exec_seq configuration/configfile.txt':
+
+          6.535,07 msec task-clock:u              #    1,000 CPUs utilized          
+                 0      context-switches:u        #    0,000 /sec                   
+                 0      cpu-migrations:u          #    0,000 /sec                   
+             2.080      page-faults:u             #  318,283 /sec                   
+    28.448.779.049      cpu_core/cycles:u/        #    4,353 G/sec                  
+   130.289.794.408      cpu_core/instructions:u/  #   19,937 G/sec                  
+    15.759.404.677      cpu_core/branches:u/      #    2,412 G/sec                  
+        37.072.387      cpu_core/branch-misses:u/ #    5,673 M/sec                  
+
+       6,538186355 seconds time elapsed
+
+       6,522534000 seconds user
+       0,002989000 seconds sys
+
+
+rm -f exec_seq exec_par exec_mpi exec_acc
