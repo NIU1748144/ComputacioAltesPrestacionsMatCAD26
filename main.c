@@ -78,6 +78,41 @@ void train_neural_net() {
         exit(-1);
     }
 
+    // Dimensions de la xarxa i estructures de les capes
+    #pragma acc enter data copyin(num_neurons[0:num_layers], lay[0:num_layers])
+
+    for (int i = 0; i < num_layers; i++) {
+        int n = num_neurons[i];
+
+        // Les activacions i els gradients es calcularan a la GPU.
+        #pragma acc enter data create(lay[i].actv[0:n], lay[i].z[0:n], lay[i].dactv[0:n], lay[i].dz[0:n], lay[i].dbias[0:n])
+
+        // La primera capa és la d'entrada i no utilitza biaix al forward.
+        if (i > 0) {
+            #pragma acc enter data copyin(lay[i].bias[0:n])
+        }
+
+        // L'última capa no té pesos de sortida.
+        if (i < num_layers - 1) {
+            int nw = n * num_neurons[i + 1];
+
+            #pragma acc enter data copyin(lay[i].out_weights[0:nw])
+            #pragma acc enter data create(lay[i].dw[0:nw])
+        }
+    }
+
+    // Imatges i etiquetes d'entrenament
+    int n_input = num_neurons[0];
+    int n_output = num_neurons[num_layers - 1];
+
+    #pragma acc enter data copyin(input[0:num_training_patterns], desired_outputs[0:num_training_patterns])
+
+    for (int p = 0; p < num_training_patterns; p++) {
+        #pragma acc enter data copyin(input[p][0:n_input], desired_outputs[p][0:n_output])
+    }
+
+    //------------------------------
+
     int ranpat[num_training_patterns];
 
     for (int p = 0; p < num_training_patterns; p++)
@@ -111,6 +146,42 @@ void train_neural_net() {
         printf("Epoch %d Loss: %f\n", it, loss/num_training_patterns);
         if (debug == 1) getchar();
     }
+
+    //-----------------------------------------
+
+    for (int i = 0; i < num_layers; i++) {
+        int n = num_neurons[i];
+
+        if (i < num_layers - 1) {
+            int nw = n * num_neurons[i + 1];
+
+            #pragma acc update host(lay[i].out_weights[0:nw])
+            #pragma acc exit data delete(lay[i].out_weights[0:nw], \
+                                        lay[i].dw[0:nw])
+        }
+
+        if (i > 0) {
+            // L'update_weights() del projecte només modifica els biaixos ocults.
+            if (i < num_layers - 1) {
+                #pragma acc update host(lay[i].bias[0:n])
+            }
+            #pragma acc exit data delete(lay[i].bias[0:n])
+        }
+
+        #pragma acc exit data delete(lay[i].actv[0:n], lay[i].z[0:n], \
+                                    lay[i].dactv[0:n], lay[i].dz[0:n], \
+                                    lay[i].dbias[0:n])
+    }
+
+    for (int p = 0; p < num_training_patterns; p++) {
+        #pragma acc exit data delete(input[p][0:n_input], \
+                                    desired_outputs[p][0:n_output])
+    }
+
+    #pragma acc exit data delete(input[0:num_training_patterns], \
+                                desired_outputs[0:num_training_patterns])
+    #pragma acc exit data delete(lay[0:num_layers], num_neurons[0:num_layers])
+
     freeInput(num_training_patterns, input);
 }
 

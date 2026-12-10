@@ -1,8 +1,8 @@
 #!/bin/bash
 #
 #SBATCH -N 1 # number of nodes
-#SBATCH -w aolin-login-bak
-#SBATCH --partition=test.q
+#SBATCH -w aolin-gpu-1
+#SBATCH --partition=cuda-ext.q
 #SBATCH --gres=gpu:GeForceRTX5070:1
 
 set -e
