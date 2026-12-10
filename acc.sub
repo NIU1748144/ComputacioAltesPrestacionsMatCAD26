@@ -1,17 +1,14 @@
 #!/bin/bash
 #
-#SBATCH --job-name=GPU
 #SBATCH -N 1 # number of nodes
-#SBATCH --partition=cuda-ext.q
+#SBATCH -w aolin-login-bak
+#SBATCH --partition=test.q
 #SBATCH --gres=gpu:GeForceRTX5070:1
-#SBATCH --output=slurm.out
 
 set -e
 module load cuda
 module load nvhpc
 
-# Compilar
-make clean
 make acc
 
 ./exec_acc

@@ -33,6 +33,6 @@ exec_mpi: $(SRC) $(HDR)
 	$(MPICC) $(OPT) $(SRC) -o $@ $(LDLIBS)
 
 exec_acc: $(SRC) $(HDR)
-	$(NVC) $(ACCOPT) -acc=gpu -Minfo=all $(SRC) -o $@ $(LDLIBS)
+	$(NVC) $(ACCOPT) -acc=gpu -Minfo=accel $(SRC) -o $@ $(LDLIBS)
 clean:
 	rm -f exec_seq exec_par exec_mpi exec_acc
